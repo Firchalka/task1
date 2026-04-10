@@ -1,0 +1,38 @@
+===== TEST REPORT =====
+Build expected: successful compilation with make
+rm -f myprogram *.gz fileA fileB fileC fileD
+gcc -Wall -Wextra -Werror -std=c11 -o myprogram myprogram.c
+Build actual: OK
+
+Test 1: create fileA
+Expected: fileA size 4194305 bytes, with 0x01 at offsets 0, 10000, 4194304
+fileA created
+fileA logical=4194305 bytes blocks=8200 allocated=4198400 bytes
+
+Test 2: copy fileA to fileB with default block size
+Expected: fileB logically equal to fileA and significantly fewer allocated blocks
+fileB logical=4194305 bytes blocks=24 allocated=12288 bytes
+
+Test 3: compress fileA and fileB with gzip
+Expected: fileA.gz and fileB.gz have almost the same size because logical contents are identical
+fileA.gz size=4111 bytes
+fileB.gz size=4111 bytes
+
+Test 4: decompress fileB.gz to stdout and save to fileC through myprogram
+Expected: fileC logically equal to fileA and sparse
+fileC logical=4194305 bytes blocks=24 allocated=12288 bytes
+
+Test 5: copy fileA to fileD with block size 100
+Expected: fileD logically equal to fileA and remains sparse
+fileD logical=4194305 bytes blocks=32 allocated=16384 bytes
+
+Test 6: stat of all files
+Expected: fileB and fileC much smaller in allocated size than fileA; fileA.gz and fileB.gz close
+fileA logical=4194305 bytes blocks=8200 allocated=4198400 bytes
+fileA.gz logical=4111 bytes blocks=16 allocated=8192 bytes
+fileB logical=4194305 bytes blocks=24 allocated=12288 bytes
+fileB.gz logical=4111 bytes blocks=16 allocated=8192 bytes
+fileC logical=4194305 bytes blocks=24 allocated=12288 bytes
+fileD logical=4194305 bytes blocks=32 allocated=16384 bytes
+
+===== ALL TESTS DONE =====
